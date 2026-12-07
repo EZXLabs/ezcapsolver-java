@@ -106,14 +106,14 @@ EZCaptchaSolver Java SDK 是 [EZXLabs](https://ezxlabs.com) 维护的开源 Java
 <dependency>
   <groupId>com.ezxlabs</groupId>
   <artifactId>ezcapsolver-java</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.1</version>
 </dependency>
 ```
 
 **Gradle**
 
 ```kotlin
-implementation("com.ezxlabs:ezcapsolver-java:0.1.0")
+implementation("com.ezxlabs:ezcapsolver-java:0.1.1")
 ```
 
 Maven 的 `groupId` 为 `com.ezxlabs`，Java 导入包名为 `com.ezxlabs.ezcapsolver`。

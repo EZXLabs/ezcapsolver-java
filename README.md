@@ -106,14 +106,14 @@ A captcha type can support both forms at once, and almost every type supports th
 <dependency>
   <groupId>com.ezxlabs</groupId>
   <artifactId>ezcapsolver-java</artifactId>
-  <version>0.1.0</version>
+  <version>0.1.1</version>
 </dependency>
 ```
 
 **Gradle**
 
 ```kotlin
-implementation("com.ezxlabs:ezcapsolver-java:0.1.0")
+implementation("com.ezxlabs:ezcapsolver-java:0.1.1")
 ```
 
 The Maven `groupId` is `com.ezxlabs`; Java imports use `com.ezxlabs.ezcapsolver`.

@@ -9,7 +9,7 @@ package com.ezxlabs.ezcapsolver;
 public final class Version {
 
     /** The SDK version, matching {@code pom.xml}. */
-    public static final String VERSION = "0.1.0";
+    public static final String VERSION = "0.1.1";
 
     /**
      * The User-Agent sent when the caller does not supply one.
