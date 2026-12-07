@@ -220,6 +220,11 @@ final class Transport {
                         ? config.getOkHttpClient().newBuilder()
                         : new OkHttpClient.Builder();
 
+        // Following a redirect would hand the client key, and on a 307 or 308 the whole body,
+        // to whichever host it names. Set here, it covers a caller's own client too. The 3xx
+        // comes back as the response itself and is reported as a non-success status.
+        builder.followRedirects(false);
+
         String proxyUrl = config.getProxy();
         if (proxyUrl == null || proxyUrl.trim().isEmpty()) {
             return builder.build();

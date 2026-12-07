@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.time.Duration;
 import java.util.Collections;
 import java.util.concurrent.TimeUnit;
+import okhttp3.OkHttpClient;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;
@@ -26,6 +27,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * How one HTTP exchange is classified.
@@ -335,6 +338,57 @@ class TransportTest {
                 assertEquals(0, server.getRequestCount(), "the async host should not have been touched");
             } finally {
                 syncHost.shutdown();
+            }
+        }
+    }
+
+    @Nested
+    @DisplayName("redirects")
+    class Redirects {
+
+        @ParameterizedTest(name = "a {0} is reported, not followed")
+        @ValueSource(ints = {301, 302, 303, 307, 308})
+        void neverFollowed(int status) throws IOException {
+            // Following one would hand the client key, and on a 307 or 308 the whole body,
+            // to whichever host the redirect names. A caller's own client is covered too.
+            MockWebServer elsewhere = new MockWebServer();
+            elsewhere.start();
+            try {
+                for (OkHttpClient own : new OkHttpClient[] {null, new OkHttpClient()}) {
+                    server.enqueue(
+                            new MockResponse()
+                                    .setResponseCode(status)
+                                    .setHeader("Location", elsewhere.url("/collect").toString()));
+                    // Answers a followed redirect at once, rather than leaving it to hang.
+                    elsewhere.enqueue(
+                            new MockResponse()
+                                    .setResponseCode(200)
+                                    .setHeader("Content-Type", "application/json")
+                                    .setBody("{\"errorId\":0,\"taskId\":\"task-1\"}"));
+                    ClientConfig config =
+                            ClientConfig.builder()
+                                    .clientKey("test-key")
+                                    .asyncBaseUrl(server.url("/").toString())
+                                    .syncBaseUrl(server.url("/").toString())
+                                    .timeout(Duration.ofSeconds(5))
+                                    .okHttpClient(own)
+                                    .build();
+                    Transport redirected = new Transport(config);
+
+                    ApiException thrown =
+                            assertThrows(
+                                    ApiException.class,
+                                    () ->
+                                            redirected.postAsync(
+                                                    "/createTask",
+                                                    Collections.singletonMap("clientKey", "k"),
+                                                    CreateTaskResponse.class));
+
+                    assertEquals(status, thrown.getHttpStatus());
+                }
+                assertEquals(0, elsewhere.getRequestCount(), "a request followed the redirect");
+            } finally {
+                elsewhere.shutdown();
             }
         }
     }

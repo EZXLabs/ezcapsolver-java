@@ -118,6 +118,9 @@ public final class ClientConfig {
      * <p>The SDK derives from it with {@code newBuilder()} rather than using it directly, so
      * the connection and thread pools are shared while the two timeout budgets stay separate.
      * Any call timeout set on it is overridden.
+     *
+     * <p>So is its redirect setting: no redirect is followed, so the client key never reaches
+     * a host the request was redirected to.
      */
     private final OkHttpClient okHttpClient;
 
