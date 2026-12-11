@@ -37,15 +37,16 @@ public final class Json {
     /**
      * Turns a solution payload into its model, enforcing the {@link Required} fields.
      *
-     * <p>The check runs against the incoming JSON rather than the decoded object, because a
-     * missing key and an explicit {@code null} both leave a {@code null} field behind and
-     * only the former is a contract break. Jackson cannot express this itself:
-     * {@code @JsonProperty(required = true)} is ignored for setter-based properties.
+     * <p>A required key must be present and not {@code null}: an explicit {@code null} leaves
+     * the field as empty as a missing key does, and would surface as a {@code null} token
+     * where the caller submits it. Jackson cannot enforce this itself: {@code
+     * @JsonProperty(required = true)} is ignored for setter-based properties.
      *
      * @param raw the solution object exactly as it arrived
      * @param type the model to build
      * @param taskId the billed task, carried into the failure so the result stays recoverable
-     * @throws SolutionDecodeException if a required key is absent or the shape does not fit
+     * @throws SolutionDecodeException if a required key is absent or {@code null}, or the
+     *     shape does not fit
      */
     public static <S> S decodeSolution(JsonNode raw, Class<S> type, String taskId) {
         if (raw == null || !raw.isObject()) {
@@ -53,17 +54,21 @@ public final class Json {
                     "solution is not a JSON object, got " + describe(raw), raw, taskId, null);
         }
         for (String required : WireNames.requiredOf(type)) {
-            if (!raw.has(required)) {
-                throw new SolutionDecodeException(
-                        "solution is missing required field '"
-                                + required
-                                + "' for "
-                                + type.getSimpleName()
-                                + "; the worker may have renamed it",
-                        raw,
-                        taskId,
-                        null);
+            if (raw.hasNonNull(required)) {
+                continue;
             }
+            String message =
+                    raw.has(required)
+                            ? "solution has null for required field '"
+                                    + required
+                                    + "' of "
+                                    + type.getSimpleName()
+                            : "solution is missing required field '"
+                                    + required
+                                    + "' for "
+                                    + type.getSimpleName()
+                                    + "; the worker may have renamed it";
+            throw new SolutionDecodeException(message, raw, taskId, null);
         }
         try {
             return MAPPER.treeToValue(raw, type);

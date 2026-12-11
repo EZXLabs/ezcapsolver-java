@@ -7,8 +7,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks a solution field the worker is confirmed to always return. Its absence is a decoding
- * failure.
+ * Marks a solution field the worker is confirmed to always return. Its absence, or an explicit
+ * {@code null}, is a decoding failure.
  *
  * <p>Without this, a renamed worker field would decode to {@code null} and surface as an
  * empty token several frames later, at the point where it gets submitted to the protected
