@@ -177,7 +177,10 @@ final class Transport {
                     status,
                     validationErrors(envelope),
                     envelope.path("requestId").asText(null),
-                    null);
+                    // A failure may carry the task id: a synchronous task can come back with
+                    // the one it was given, depending on the stage it failed at. A failed poll
+                    // echoes none, and the client attaches the one it polled.
+                    envelope.path("taskId").asText(null));
         }
         if (!ok) {
             throw statusOnly(status, body);

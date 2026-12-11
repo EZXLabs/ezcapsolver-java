@@ -338,7 +338,9 @@ public final class EzCapSolverClient {
                             e.getErrorCode());
                     continue;
                 }
-                throw e.getTaskId() != null ? e : e.withTaskId(taskId);
+                // The id that was polled wins: a failed poll echoes none, and one that
+                // turned up in its envelope would not be trusted over it.
+                throw e.withTaskId(taskId);
             }
 
             TaskStatus status = result.status();
