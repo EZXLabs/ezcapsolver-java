@@ -102,9 +102,10 @@ public class ApiException extends EzCaptchaException {
     /**
      * Returns a copy of this error carrying the id of the task it belongs to.
      *
-     * <p>The service does not echo the task id back on a failure, so the SDK attaches it
-     * after the fact. That id is the difference between a recoverable billed task and a
-     * wasted one.
+     * <p>A failed poll does not echo the task id back, so the SDK attaches it after the fact.
+     * A failed synchronous task carries one only when the service returned it, which depends
+     * on the stage it failed at. That id is the difference between a recoverable billed task
+     * and a wasted one.
      */
     public ApiException withTaskId(String taskId) {
         return new ApiException(errorCode, errorDescription, httpStatus, errors, requestId, taskId);

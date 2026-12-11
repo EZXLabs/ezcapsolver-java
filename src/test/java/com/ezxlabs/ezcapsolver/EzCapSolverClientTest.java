@@ -240,6 +240,23 @@ class EzCapSolverClientTest {
         }
 
         @Test
+        @DisplayName("the polled id wins over one a failed poll's envelope carries")
+        void polledIdWins() {
+            // Only a failed synchronous task may bring its own id. Should one turn up in a
+            // poll's envelope anyway, the id that was polled is the one to trust.
+            enqueue(CREATED);
+            enqueue(
+                    500,
+                    "{\"errorId\":1,\"errorCode\":\"ERROR_TASK_NOT_EXIST\","
+                            + "\"taskId\":\"not-the-polled-one\"}");
+
+            ApiException thrown =
+                    assertThrows(ApiException.class, () -> client.solveHCaptcha(params()));
+
+            assertEquals("task-1", thrown.getTaskId());
+        }
+
+        @Test
         @DisplayName("a dropped connection during polling is wrapped so the id survives")
         void transportFaultWhilePolling() {
             enqueue(CREATED);
@@ -391,6 +408,37 @@ class EzCapSolverClientTest {
             // task that has already been billed.
             assertEquals("sync-1", solved.getTaskId());
             assertEquals(1, server.getRequestCount());
+        }
+
+        @Test
+        @DisplayName("a failed synchronous task keeps the id the service returned")
+        void failedSyncTaskKeepsItsId() {
+            // A worker failure on the synchronous endpoint can arrive with its task id, over
+            // HTTP 200, unlike a failed poll, which the client tags itself.
+            enqueue("{\"errorId\":1,\"errorCode\":\"ERROR_CAPTCHA_UNSOLVABLE\","
+                    + "\"errorDescription\":\"unsolvable\",\"taskId\":\"sync-1\","
+                    + "\"status\":\"error\"}");
+
+            ApiException thrown =
+                    assertThrows(ApiException.class, () -> client.syncSolveHCaptcha(params()));
+
+            assertEquals("ERROR_CAPTCHA_UNSOLVABLE", thrown.getErrorCode());
+            assertEquals("sync-1", thrown.getTaskId());
+            assertEquals("sync-1", EzCaptchaException.taskIdOf(thrown));
+        }
+
+        @Test
+        @DisplayName("a synchronous failure without a task id reports none")
+        void syncFailureWithoutAnId() {
+            // Whether a failure carries the id depends on the stage it happened at; one raised
+            // before the task exists has none.
+            enqueue(500, "{\"errorId\":1,\"errorCode\":\"ERROR_ZERO_BALANCE\"}");
+
+            ApiException thrown =
+                    assertThrows(ApiException.class, () -> client.syncSolveHCaptcha(params()));
+
+            assertNull(thrown.getTaskId());
+            assertNull(EzCaptchaException.taskIdOf(thrown));
         }
 
         @Test

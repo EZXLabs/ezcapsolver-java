@@ -278,11 +278,19 @@ class WireContractTest {
 
         @Test
         @DisplayName("an explicit null does not satisfy a required field")
-        void nullDoesNotCountAsPresent() throws IOException {
-            // Present-but-null and absent both leave the field null, so this asserts the
-            // check reads the JSON rather than the decoded object.
-            HCaptchaSolution solution = decode("{\"generated_pass_UUID\":null}");
-            assertNull(solution.getGeneratedPassUuid());
+        void nullDoesNotCountAsPresent() {
+            // A null token is as useless as a missing one, and would otherwise surface only
+            // where the caller submits it.
+            SolutionDecodeException thrown =
+                    assertThrows(
+                            SolutionDecodeException.class,
+                            () -> decode("{\"generated_pass_UUID\":null}"));
+
+            assertTrue(
+                    thrown.getMessage().contains("null for required field 'generated_pass_UUID'"),
+                    "the message should say the key holds null, got: " + thrown.getMessage());
+            assertEquals("task-1", thrown.getTaskId());
+            assertTrue(thrown.getRaw().get("generated_pass_UUID").isNull());
         }
 
         @Test
