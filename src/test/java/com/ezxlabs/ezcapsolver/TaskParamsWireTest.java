@@ -313,7 +313,7 @@ class TaskParamsWireTest {
          * because Jackson derives the right name from the field. The ones that do need it are
          * load-bearing, and dropping one is invisible at compile time: {@code websiteUrl}
          * quietly starts going out as {@code websiteUrl} instead of {@code websiteURL}, and the
-         * service rejects a task that was already billed.
+         * service rejects every such task.
          *
          * @return the model's simple name, so the caller can check the table for stale entries
          */
