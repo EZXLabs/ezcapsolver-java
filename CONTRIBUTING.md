@@ -30,7 +30,7 @@ The build compiles with `-Xlint:all`. New warnings are worth fixing rather than 
 
 ### Never point tests at the real service
 
-**Creating a task is billed, and it is billed whether or not the worker succeeds.** Every HTTP test goes through `MockWebServer`; nothing in `src/test` may reach `api.ez-captcha.com`. `getBalance` is the only free endpoint, and even that has no business being in an automated test.
+**Creating a task costs money: every task that succeeds is charged.** Every HTTP test goes through `MockWebServer`; nothing in `src/test` may reach `api.ez-captcha.com`. `getBalance` is the only free endpoint, and even that has no business being in an automated test.
 
 ## Adding A Task Type
 

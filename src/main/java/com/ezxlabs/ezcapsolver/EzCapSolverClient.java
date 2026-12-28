@@ -126,8 +126,8 @@ public final class EzCapSolverClient {
     /**
      * Creates a task and returns its identifier, without waiting for a result.
      *
-     * <p><strong>This is the call that costs money.</strong> Once it returns, a task exists
-     * and has been billed whether or not anything else succeeds.
+     * <p><strong>This is the call that costs money.</strong> Once it returns, a task exists,
+     * and it is charged if it succeeds, even when nobody fetches its result.
      */
     public CreateTaskResponse createTask(String taskType, Object params) {
         CreateTaskResponse created =

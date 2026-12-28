@@ -24,7 +24,7 @@ It also means the build has to keep them out of the release, which three plugins
 
 > Because the examples are excluded from the jar, run them from `target/classes` rather than from the artifact. The commands below already do.
 
-> **Every run creates a real task and is billed, whether or not the worker succeeds.** The only exception is [`ClientSetup.java`](../src/main/java/com/ezxlabs/ezcapsolver/examples/ClientSetup.java), which calls `getBalance` — the one free endpoint.
+> **Every run creates a real task.** The only exception is [`ClientSetup.java`](../src/main/java/com/ezxlabs/ezcapsolver/examples/ClientSetup.java), which calls `getBalance` — the one free endpoint. Only successful tasks are charged: one that fails or times out is refunded shortly afterwards.
 >
 > The reCAPTCHA v2 and hCaptcha examples point at the vendors' own demo pages and work as written. The rest carry placeholder site keys for you to fill in.
 

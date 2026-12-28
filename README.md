@@ -147,7 +147,7 @@ System.out.println(solved.getTaskId());
 System.out.println(solved.getSolution().getToken());
 ```
 
-> **Creating a task is billed, and it is billed whether or not the worker succeeds.** The SDK never retries task creation on its own: a timeout cannot tell you whether the service already accepted the task, so a blind retry pays twice. See [Errors](#️-errors) for what to do instead.
+> **Only successful tasks are charged; one that fails or times out is refunded shortly afterwards.** The SDK never retries task creation on its own: a timeout cannot tell you whether the service already accepted the task, so a blind retry may pay twice. See [Errors](#️-errors) for what to do instead.
 
 ## 📖 Usage
 

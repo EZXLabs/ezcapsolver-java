@@ -24,7 +24,7 @@ examples/
 
 > 因为示例被排除在 jar 之外,运行时要用 `target/classes` 而不是打好的 jar。下面的命令已经是这样写的。
 
-> **每次运行都会创建真实任务并扣费,无论 worker 是否成功。** 唯一的例外是 [`ClientSetup.java`](../src/main/java/com/ezxlabs/ezcapsolver/examples/ClientSetup.java),它调用的 `getBalance` 是唯一免费的端点。
+> **每次运行都会创建真实任务。** 唯一的例外是 [`ClientSetup.java`](../src/main/java/com/ezxlabs/ezcapsolver/examples/ClientSetup.java),它调用的 `getBalance` 是唯一免费的端点。只有成功的任务才扣费,失败或超时的任务稍后会退款。
 >
 > reCAPTCHA v2 和 hCaptcha 的示例指向厂商自己的 demo 页面,照着就能跑。其余的站点密钥都是占位符,需要你自己填。
 
