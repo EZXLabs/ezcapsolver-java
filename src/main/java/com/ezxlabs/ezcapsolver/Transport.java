@@ -243,6 +243,13 @@ final class Transport {
             throw EzCaptchaException.config(
                     "proxy must include a host and a port, as http://user:pass@host:port");
         }
+        // An unescaped /, ? or # in the credentials ends the host part there and leaves the @
+        // behind it. The username then stands in for the host and the digits the password
+        // starts with for the port, and both end up in the error when the connection fails.
+        if ((uri.getRawPath() + uri.getRawQuery() + uri.getRawFragment()).contains("@")) {
+            throw EzCaptchaException.config(
+                    "proxy has an unescaped '/', '?' or '#' in its credentials; percent-encode it");
+        }
 
         Proxy.Type kind =
                 "socks".equalsIgnoreCase(uri.getScheme()) || "socks5".equalsIgnoreCase(uri.getScheme())
