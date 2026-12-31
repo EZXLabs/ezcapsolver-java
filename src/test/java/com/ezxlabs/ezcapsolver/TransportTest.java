@@ -394,6 +394,49 @@ class TransportTest {
     }
 
     @Nested
+    @DisplayName("an unusable proxy")
+    class UnusableProxy {
+
+        @ParameterizedTest(name = "{0}")
+        @ValueSource(
+                strings = {
+                    "http://someuser:hunter2@proxy.example.com:badport",
+                    "http://proxy.example.com:8080:someuser:hunter2",
+                    "someuser:hunter2@proxy.example.com:8080",
+                    // These parse, with someuser for the host and the digits for the port.
+                    "http://someuser:12345/x@proxy.example.com:8080",
+                    "http://someuser:12345?x@proxy.example.com:8080",
+                    "http://someuser:12345#x@proxy.example.com:8080",
+                    "socks5://someuser:739154#x@proxy.example.com:1080",
+                })
+        void staysOutOfTheError(String proxy) {
+            ClientConfig config = ClientConfig.builder().clientKey("test-key").proxy(proxy).build();
+
+            EzCaptchaException thrown =
+                    assertThrows(EzCaptchaException.class, () -> new Transport(config));
+
+            for (String secret : new String[] {"someuser", "hunter2", "12345", "739154"}) {
+                assertFalse(thrown.getMessage().contains(secret), "the proxy leaked: " + thrown);
+            }
+            // A cause is printed along with the exception, so it would leak just the same.
+            assertNull(thrown.getCause());
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @ValueSource(
+                strings = {
+                    "http://127.0.0.1:8080",
+                    "http://someuser:hunter2@127.0.0.1:8080/",
+                    "http://someuser:p%2Fw%23@127.0.0.1:8080",
+                    "socks5://someuser:hunter2@127.0.0.1:1080",
+                })
+        void leavesTheUsableOnesAlone(String proxy) {
+            assertNotNull(
+                    new Transport(ClientConfig.builder().clientKey("test-key").proxy(proxy).build()));
+        }
+    }
+
+    @Nested
     @DisplayName("URL joining")
     class Urls {
 
